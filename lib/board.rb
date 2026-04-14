@@ -41,4 +41,14 @@ class Board
   def full?
     @cells.none? { |cell| cell.match?(/\d/) }
   end
+
+  def to_a
+    @cells.dup
+  end
+
+  def self.from_a(cells)
+    board = new
+    board.instance_variable_set(:@cells, cells)
+    board
+  end
 end

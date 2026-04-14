@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe 井字遊戲</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>Tic Tac Toe 井字遊戲</h1>
+
+  <% if session[:status].nil? %>
+
+    <!-- 輸入玩家名字 -->
+    <form action="/new" method="post" class="setup-form">
+      <div class="field">
+        <label>Player 1 名字 (X)</label>
+        <input type="text" name="name1" placeholder="Player 1" autofocus>
+      </div>
+      <div class="field">
+        <label>Player 2 名字 (O)</label>
+        <input type="text" name="name2" placeholder="Player 2">
+      </div>
+      <button type="submit" class="btn-start">開始遊戲</button>
+    </form>
+
+  <% elsif session[:status] == 'playing' %>
+
+    <!-- 遊戲中 -->
+    <% marker = session[:current_marker] %>
+    <% name   = session[:names][marker] %>
+    <p class="turn-info">輪到 <strong><%= name %> (<%= marker %>)</strong></p>
+
+    <form action="/move" method="post">
+      <div class="board">
+        <% session[:cells].each_with_index do |cell, i| %>
+          <% is_empty = cell.match?(/\d/) %>
+          <button
+            name="position"
+            value="<%= i + 1 %>"
+            class="cell <%= is_empty ? 'empty' : cell.downcase %>"
+            <%= is_empty ? '' : 'disabled' %>>
+            <%= is_empty ? '' : cell %>
+          </button>
+        <% end %>
+      </div>
+    </form>
+
+    <form action="/reset" method="post">
+      <button type="submit" class="btn-reset">放棄重來</button>
+    </form>
+
+  <% else %>
+
+    <!-- 遊戲結束 -->
+    <div class="board board-disabled">
+      <% session[:cells].each do |cell| %>
+        <% is_empty = cell.match?(/\d/) %>
+        <div class="cell <%= is_empty ? 'empty' : cell.downcase %>">
+          <%= is_empty ? '' : cell %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if session[:status] == 'draw' %>
+      <p class="result draw">平局！</p>
+    <% else %>
+      <% winner_marker = session[:status].split('_').first.upcase %>
+      <% winner_name   = session[:names][winner_marker] %>
+      <p class="result win"><%= winner_name %> (<%= winner_marker %>) 獲勝！</p>
+    <% end %>
+
+    <form action="/reset" method="post">
+      <button type="submit" class="btn-start">再玩一次</button>
+    </form>
+
+  <% end %>
+</body>
+</html>
